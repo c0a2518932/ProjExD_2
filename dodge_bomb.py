@@ -22,13 +22,13 @@ def main():
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
     bb_img = pg.Surface((20,20))#爆弾作成
-    pg.draw.circle(bb_img,(255,0,0),(10,10),10)
-    bb_img.set_colorkey((0,0,0))
+    pg.draw.circle(bb_img,(255,0,0),(10,10),10)#爆弾の見た目
+    bb_img.set_colorkey((0,0,0))#描画外部分の透過
     bb_rct = bb_img.get_rect()
-    bb_rct.center = (randint(100,600),randint(100,400))
+    bb_rct.center = (randint(100,600),randint(100,400))#爆弾初期位置
     clock = pg.time.Clock()
     tmr = 0
-    bb_mv = [5,5]
+    bb_mv = [5,5]#爆弾の移動値(ループで定義すると動かなくなるためループ外で指定している)
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
@@ -39,19 +39,19 @@ def main():
         sum_mv = [0, 0]
         for key in DELTA:
             if key_lst[key]:
-                sum_mv[0] += DELTA[key][0]
-                sum_mv[1] += DELTA[key][1]
+                sum_mv[0] += DELTA[key][0]#こうかとん横移動
+                sum_mv[1] += DELTA[key][1]#こうかとん縦移動
         kk_rct.move_ip(sum_mv)
-        if not(check_bound(kk_rct)[0]) or not(check_bound(kk_rct)[1]):
+        if not(check_bound(kk_rct)[0]) or not(check_bound(kk_rct)[1]):#こうかとんが画面外に行く場合
             kk_rct.move_ip([-sum_mv[0],-sum_mv[1]])
-        if not(check_bound(bb_rct)[0]):
+        if not(check_bound(bb_rct)[0]):#爆弾の縦方向の判定
             bb_mv[0] *= -1
-        if not(check_bound(bb_rct)[1]):
+        if not(check_bound(bb_rct)[1]):#爆弾の横方向の判定
             bb_mv[1] *= -1
-        bb_rct.move_ip(bb_mv)
+        bb_rct.move_ip(bb_mv)#爆弾移動
         screen.blit(kk_img, kk_rct)
         screen.blit(bb_img, bb_rct)
-        if kk_rct.colliderect(bb_rct):
+        if kk_rct.colliderect(bb_rct):#こうかとんと爆弾がぶつかった場合
             return
         pg.display.update()
         tmr += 1
