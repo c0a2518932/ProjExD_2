@@ -55,6 +55,7 @@ def get_kk_imgs() -> dict[tuple[int],pg.Surface]:
         (-5,5):pg.transform.rotozoom(imager,45,1),
     }
     return kk_dict
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -66,10 +67,14 @@ def main():
     pg.draw.circle(bb_img,(255,0,0),(10,10),10)#爆弾の見た目
     bb_img.set_colorkey((0,0,0))#描画外部分の透過
     bb_rct = bb_img.get_rect()
+    bb_img2 = bb_img.copy()
+    bb_rct2 = bb_img2.get_rect()
     bb_rct.center = (randint(100,600),randint(100,400))#爆弾初期位置
+    bb_rct2.center = (randint(200,400),randint(0,100))#爆弾初期位置
     clock = pg.time.Clock()
     tmr = 0
     bb_mv = [5,5]#爆弾の移動値(ループで定義すると動かなくなるためループ外で指定している)
+    bb_mv2 = [4,2]
     bigger,acc = init_bb_imgs()
     dil_dict = get_kk_imgs()
     while True:
@@ -88,6 +93,7 @@ def main():
         if not(check_bound(kk_rct)[0]) or not(check_bound(kk_rct)[1]):#こうかとんが画面外に行く場合
             kk_rct.move_ip([-sum_mv[0],-sum_mv[1]])
         bb_rct.move_ip(bb_mv)#爆弾移動
+        bb_rct2.move_ip(bb_mv2)
         if not(check_bound(bb_rct)[0]):#爆弾の横方向の判定
             bb_mv[0] *= -1
             while(not(check_bound(bb_rct)[0])):
@@ -96,17 +102,31 @@ def main():
             bb_mv[1] *= -1
             while(not(check_bound(bb_rct))):
                 bb_rct.move_ip(bb_mv)
+        if not(check_bound(bb_rct2)[0]):#爆弾の横方向の判定
+            bb_mv2[0] *= -1
+            while(not(check_bound(bb_rct)[0])):
+                bb_rct2.move_ip(bb_mv2)
+        if not(check_bound(bb_rct2)[1]):#爆弾の縦方向の判定
+            bb_mv2[1] *= -1
+            while(not(check_bound(bb_rct))):
+                bb_rct2.move_ip(bb_mv2)
         screen.blit(dil_dict[tuple(sum_mv)], kk_rct)
         screen.blit(bb_img, bb_rct)
-        if kk_rct.colliderect(bb_rct):#こうかとんと爆弾がぶつかった場合
+        screen.blit(bb_img2,bb_rct2)
+        if kk_rct.colliderect(bb_rct) or kk_rct.colliderect(bb_rct2):#こうかとんと爆弾がぶつかった場合
             break
         pg.display.update()
         tmr += 1
         if tmr % 500 == 0:
             bb_mv[0] *= acc[min(tmr//500,9)]
             bb_img = bigger[min(tmr//500,9)]
+            bb_mv2[0] *= acc[min(tmr//500,9)]
+            bb_mv2[1] *= acc[min(tmr//500,9)]
+            bb_img2 = bigger[min(tmr//500,9)]
             bb_rct.width = bb_img.get_rect().width
             bb_rct.height = bb_img.get_rect().height
+            bb_rct2.width = bb_img2.get_rect().width
+            bb_rct2.height = bb_img2.get_rect().height
         bb_img.set_colorkey((0,0,0))#描画外部分の透過
         clock.tick(50)
     gameover(screen)
