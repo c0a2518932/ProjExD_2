@@ -31,6 +31,15 @@ def gameover(screen:pg.Surface) -> None:
     pg.display.update()
     time.sleep(5)
 
+def init_bb_imgs() -> tuple[list[pg.Surface],list[int]]:
+    imagine = []
+    bb_accs = [1+(a*0.25) for a in range(1,11)]
+    for i in range(1,11):
+        bb_img = pg.Surface((20*i,20*i))
+        pg.draw.circle(bb_img,(255,0,0),(10*i,10*i),10*i)
+        imagine.append(bb_img)
+    return imagine,bb_accs
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -46,6 +55,7 @@ def main():
     clock = pg.time.Clock()
     tmr = 0
     bb_mv = [5,5]#爆弾の移動値(ループで定義すると動かなくなるためループ外で指定している)
+    bigger,acc = init_bb_imgs()
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
@@ -61,17 +71,27 @@ def main():
         kk_rct.move_ip(sum_mv)
         if not(check_bound(kk_rct)[0]) or not(check_bound(kk_rct)[1]):#こうかとんが画面外に行く場合
             kk_rct.move_ip([-sum_mv[0],-sum_mv[1]])
-        if not(check_bound(bb_rct)[0]):#爆弾の縦方向の判定
-            bb_mv[0] *= -1
-        if not(check_bound(bb_rct)[1]):#爆弾の横方向の判定
-            bb_mv[1] *= -1
         bb_rct.move_ip(bb_mv)#爆弾移動
+        if not(check_bound(bb_rct)[0]):#爆弾の横方向の判定
+            bb_mv[0] *= -1
+            while(not(check_bound(bb_rct)[0])):
+                bb_rct.move_ip(bb_mv)
+        if not(check_bound(bb_rct)[1]):#爆弾の縦方向の判定
+            bb_mv[1] *= -1
+            while(not(check_bound(bb_rct))):
+                bb_rct.move_ip(bb_mv)
         screen.blit(kk_img, kk_rct)
         screen.blit(bb_img, bb_rct)
         if kk_rct.colliderect(bb_rct):#こうかとんと爆弾がぶつかった場合
             break
         pg.display.update()
         tmr += 1
+        if tmr % 500 == 0:
+            bb_mv[0] *= acc[min(tmr//500,9)]
+            bb_img = bigger[min(tmr//500,9)]
+            bb_rct.width = bb_img.get_rect().width
+            bb_rct.height = bb_img.get_rect().height
+        bb_img.set_colorkey((0,0,0))#描画外部分の透過
         clock.tick(50)
     gameover(screen)
 
