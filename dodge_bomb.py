@@ -6,6 +6,13 @@ from random import randint
 WIDTH, HEIGHT = 1100, 650
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
+def check_bound(obj_rct:pg.Rect) -> tuple[bool]:
+    """
+        引数：こうかとんRect or 爆弾Rect 
+        戻り値：横方向・縦方向の真理値タプル（True：画面内/False：画面外）
+        Rectオブジェクトのleft, right, top, bottomの値から画面内・外を判断する
+    """
+    return ((obj_rct.left > 0) and (WIDTH >=  obj_rct.right),(obj_rct.top > 0 ) and (HEIGHT >= obj_rct.bottom))
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -18,9 +25,10 @@ def main():
     pg.draw.circle(bb_img,(255,0,0),(10,10),10)
     bb_img.set_colorkey((0,0,0))
     bb_rct = bb_img.get_rect()
-    bb_rct.center = (randint(500,600),randint(300,400))
+    bb_rct.center = (randint(100,600),randint(100,400))
     clock = pg.time.Clock()
     tmr = 0
+    bb_mv = [5,5]
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
@@ -34,7 +42,13 @@ def main():
                 sum_mv[0] += DELTA[key][0]
                 sum_mv[1] += DELTA[key][1]
         kk_rct.move_ip(sum_mv)
-        bb_rct.move_ip([5,5])
+        if not(check_bound(kk_rct)[0]) or not(check_bound(kk_rct)[1]):
+            kk_rct.move_ip([-sum_mv[0],-sum_mv[1]])
+        if not(check_bound(bb_rct)[0]):
+            bb_mv[0] *= -1
+        if not(check_bound(bb_rct)[1]):
+            bb_mv[1] *= -1
+        bb_rct.move_ip(bb_mv)
         screen.blit(kk_img, kk_rct)
         screen.blit(bb_img, bb_rct)
         pg.display.update()
