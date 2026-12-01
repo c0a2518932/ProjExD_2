@@ -2,6 +2,7 @@ import os
 import sys
 import pygame as pg
 from random import randint
+import time
 
 WIDTH, HEIGHT = 1100, 650
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -13,6 +14,22 @@ def check_bound(obj_rct:pg.Rect) -> tuple[bool]:
         Rectオブジェクトのleft, right, top, bottomの値から画面内・外を判断する
     """
     return ((obj_rct.left > 0) and (WIDTH >=  obj_rct.right),(obj_rct.top > 0 ) and (HEIGHT >= obj_rct.bottom))
+
+def gameover(screen:pg.Surface) -> None:
+    over = pg.Surface((WIDTH,HEIGHT))
+    over.set_alpha(100)
+    over_mess = pg.font.Font(None,100)
+    txt = over_mess.render("game over",True,(255,255,255))
+    txt_rec = txt.get_rect()
+    txt_rec.center = [int(WIDTH/2),int(HEIGHT/2)-40]
+    screen.blit(txt,txt_rec)
+    kouka = pg.image.load("fig/2.png")
+    kouka = pg.transform.flip(kouka,True,False)
+    screen.blit(kouka,(txt_rec.left -50,txt_rec[1]))
+    screen.blit(kouka,(txt_rec.right,txt_rec[1]))
+    screen.blit(over,[0,0])
+    pg.display.update()
+    time.sleep(5)
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -52,11 +69,11 @@ def main():
         screen.blit(kk_img, kk_rct)
         screen.blit(bb_img, bb_rct)
         if kk_rct.colliderect(bb_rct):#こうかとんと爆弾がぶつかった場合
-            return
+            break
         pg.display.update()
         tmr += 1
         clock.tick(50)
-
+    gameover(screen)
 
 if __name__ == "__main__":
     pg.init()
