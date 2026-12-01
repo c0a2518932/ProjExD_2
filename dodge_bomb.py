@@ -40,6 +40,21 @@ def init_bb_imgs() -> tuple[list[pg.Surface],list[int]]:
         imagine.append(bb_img)
     return imagine,bb_accs
 
+def get_kk_imgs() -> dict[tuple[int],pg.Surface]:
+    imager = pg.image.load("fig/3.png")
+    imager_r = pg.transform.flip(imager,True,False)
+    kk_dict = {
+        (0,0):pg.transform.rotozoom(imager,0,1),
+        (-5,0):pg.transform.rotozoom(imager,0,1),
+        (-5,-5):pg.transform.rotozoom(imager,-45,1),
+        (0,-5):pg.transform.rotozoom(imager,-90,1),
+        (5,-5):pg.transform.rotozoom(imager_r,45,1),
+        (5,0):pg.transform.rotozoom(imager_r,0,1),
+        (5,5):pg.transform.rotozoom(imager_r,-45,1),
+        (0,5):pg.transform.rotozoom(imager_r,-90,1),
+        (-5,5):pg.transform.rotozoom(imager,45,1),
+    }
+    return kk_dict
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -56,6 +71,7 @@ def main():
     tmr = 0
     bb_mv = [5,5]#爆弾の移動値(ループで定義すると動かなくなるためループ外で指定している)
     bigger,acc = init_bb_imgs()
+    dil_dict = get_kk_imgs()
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
@@ -80,7 +96,7 @@ def main():
             bb_mv[1] *= -1
             while(not(check_bound(bb_rct))):
                 bb_rct.move_ip(bb_mv)
-        screen.blit(kk_img, kk_rct)
+        screen.blit(dil_dict[tuple(sum_mv)], kk_rct)
         screen.blit(bb_img, bb_rct)
         if kk_rct.colliderect(bb_rct):#こうかとんと爆弾がぶつかった場合
             break
