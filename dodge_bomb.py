@@ -51,6 +51,8 @@ def main():
         bb_rct.move_ip(bb_mv)
         screen.blit(kk_img, kk_rct)
         screen.blit(bb_img, bb_rct)
+        if kk_rct.colliderect(bb_rct):
+            return
         pg.display.update()
         tmr += 1
         clock.tick(50)
