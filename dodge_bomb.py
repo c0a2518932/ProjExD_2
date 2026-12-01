@@ -62,7 +62,7 @@ def main():
     bg_img = pg.image.load("fig/pg_bg.jpg")    
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
-    kk_rct.center = 300, 200
+    kk_rct.center = 600, 200
     bb_img = pg.Surface((20,20))#爆弾作成
     pg.draw.circle(bb_img,(255,0,0),(10,10),10)#爆弾の見た目
     bb_img.set_colorkey((0,0,0))#描画外部分の透過
